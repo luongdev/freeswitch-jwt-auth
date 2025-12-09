@@ -8,12 +8,12 @@ import (
 	"fsauth/pkg/types"
 )
 
-type FakeProvider struct {
+type MockProvider struct {
 	users map[string]*types.UserInfo
 }
 
-func NewFakeProvider() *FakeProvider {
-	return &FakeProvider{
+func NewMockProvider() *MockProvider {
+	return &MockProvider{
 		users: map[string]*types.UserInfo{
 			"test-token-1001": {
 				UserID:    "user1",
@@ -33,11 +33,18 @@ func NewFakeProvider() *FakeProvider {
 					"ext": "1002",
 				},
 			},
+			"test-token-no-ext": {
+				UserID: "user3",
+				Name:   "Test User 3",
+				Claims: map[string]any{
+					"sub": "user3",
+				},
+			},
 		},
 	}
 }
 
-func (f *FakeProvider) VerifyToken(ctx context.Context, token string) (*types.UserInfo, error) {
+func (m *MockProvider) VerifyToken(ctx context.Context, token string) (*types.UserInfo, error) {
 	if token == "" {
 		return nil, errors.New("empty token")
 	}
@@ -46,37 +53,27 @@ func (f *FakeProvider) VerifyToken(ctx context.Context, token string) (*types.Us
 		return nil, errors.New("invalid token")
 	}
 
-	user, exists := f.users[token]
+	user, exists := m.users[token]
 	if !exists {
 		return nil, fmt.Errorf("token not found: %s", token)
-	}: %s", token)
 	}
 
 	return &types.UserInfo{
 		UserID:    user.UserID,
 		Extension: user.Extension,
-		Email:     user.Email,
 		Name:      user.Name,
 		Claims:    user.Claims,
 	}, nil
 }
 
-func (f *FakeProvider) CreateToken(ctx context.Context, credentials map[string
-func (f *FakeProvider) CreateToken(ctx context.Context, credentials map[string]interface{}) (*types.TokenResponse, error) {
+func (m *MockProvider) CreateToken(ctx context.Context, credentials map[string]any) (*types.TokenResponse, error) {
 	return nil, errors.New("not implemented")
 }
 
-// RefreshToken refreshes a fake token (not implemented for now)
-func (f *FakeProvider) RefreshToken(ctx context.Context, refreshToken string) (*types.TokenResponse, error) {
-	return nil, errors.New("not implemented")
-}*types.TokenResponse, error) {
+func (m *MockProvider) RefreshToken(ctx context.Context, refreshToken string) (*types.TokenResponse, error) {
 	return nil, errors.New("not implemented")
 }
 
-func (f *FakeProvider) RefreshToken(ctx context.Context, refreshToken string) (*types.TokenResponse, error) {
-	return nil, errors.New("not imented")
-}
-
-func (f *FakeProvider) Type() types.ProviderType {
-	return "fake"
+func (m *MockProvider) Type() types.ProviderType {
+	return "mock"
 }
