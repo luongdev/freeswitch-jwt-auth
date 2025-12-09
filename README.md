@@ -4,37 +4,31 @@ A lightweight middleware/adapter service built with Go and Chi router that bridg
 
 ## Features
 
-- **Stateless adapter** - No user data storage
-- **Provider-agnostic** - Supports OIDC, OAuth2, and Custom API providers
-- **Multi-tenant** - Each tenant can have different provider configuration
-- **Default provider fallback** - Single provider for 1000+ tenants with selective overrides
-- **FreeSWITCH XML generation** - Compatible with mod_xml_curl
-- **High performance** - JWKS caching, connection pooling
-- **Fail-safe** - Graceful degradation when providers are down
+- Stateless adapter
+- Provider-agnostic
+- Multi-tenant
+- Default provider fallback
+- FreeSWITCH XML generation
+- High performance
+- Fail-safe
 
 ## Quick Start
 
 ```bash
-# Build and run
 go build -o bin/fsauth cmd/main.go
 ./bin/fsauth
 
-# Test health endpoint
 curl http://localhost:8080/health
 ```
 
 ## Project Structure
 
 ```
-├── cmd/                    # Application entrypoints
+├── cmd/
 ├── internal/
-│   ├── config/            # Configuration management
-│   ├── provider/          # Authentication provider adapters
-│   └── xml/               # FreeSWITCH XML generation
+│   ├── config/
+│   ├── provider/
+│   └── xml/
 └── pkg/
-    └── types/             # Shared types and interfaces
+    └── types/
 ```
-
-## Development Status
-
-This is currently under development. See `.kiro/specs/freeswitch-jwt-auth/tasks.md` for implementation progress.
