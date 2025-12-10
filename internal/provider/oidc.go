@@ -340,12 +340,16 @@ func (p *OIDCProvider) CreateToken(ctx context.Context, credentials map[string]a
 	data.Set("grant_type", "password")
 	data.Set("client_id", p.config.ClientID)
 	data.Set("client_secret", p.config.ClientSecret)
+	data.Set("scope", "openid profile")
 
 	if username, ok := credentials["username"].(string); ok {
 		data.Set("username", username)
 	}
 	if password, ok := credentials["password"].(string); ok {
 		data.Set("password", password)
+	}
+	if scope, ok := credentials["scope"].(string); ok {
+		data.Set("scope", scope)
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.discoveryDoc.TokenEndpoint, strings.NewReader(data.Encode()))

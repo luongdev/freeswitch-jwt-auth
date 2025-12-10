@@ -33,10 +33,14 @@ func NewVerifyHandler(resolver ProviderResolver, defaultProvider types.Provider,
 func (h *VerifyHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/xml")
 
-	user := r.FormValue("user")
-	domain := r.FormValue("domain")
+	user := r.FormValue("sip_auth_username")
+	domain := r.FormValue("sip_auth_realm")
 	if domain == "" {
-		domain = "default"
+		slog.Warn("No sip_auth_realm in form data, returning not found")
+		xmlData, _ := xml.GenerateNotFoundXML(h.debug, "Missing sip_auth_realm")
+		w.WriteHeader(http.StatusOK)
+		w.Write(xmlData)
+		return
 	}
 
 	tenantID := extractTenantID(r, domain)
@@ -44,8 +48,8 @@ func (h *VerifyHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	token := r.FormValue("X-Token")
 	if token == "" {
-		slog.Info("No X-Token SIP header in form data, returning not found")
-		xmlData, _ := xml.GenerateNotFoundXML(h.debug, "No X-Token SIP header provided")
+		slog.Info("No sip_auth_password in form data, returning not found")
+		xmlData, _ := xml.GenerateNotFoundXML(h.debug, "No sip_auth_password provided")
 		w.WriteHeader(http.StatusOK)
 		w.Write(xmlData)
 		return
@@ -81,7 +85,12 @@ func (h *VerifyHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	xmlData, err := xml.GenerateDirectoryXML(userInfo, domain, token, h.debug)
+	reversePwd := r.FormValue("sip_auth_response")
+	if reversePwd == "" {
+		reversePwd = time.Now().GoString()
+	}
+
+	xmlData, err := xml.GenerateDirectoryXML(userInfo, domain, reversePwd, h.debug)
 	if err != nil {
 		slog.Error("Failed to generate XML", "error", err)
 		xmlData, _ := xml.GenerateNotFoundXML(h.debug, "Internal error")

@@ -37,21 +37,18 @@ func main() {
 	tenantManager := tenant.NewManager(cfg, configPath)
 	tenantManager.WatchConfigReload()
 
-	var defaultProvider interface {
-		VerifyToken(ctx interface{}, token string) (interface{}, error)
-	}
-
 	defaultProv, err := provider.InitializeDefaultProvider(cfg.DefaultProvider, logger)
 	if err != nil {
 		slog.Warn("Failed to initialize default provider, using mock", "error", err)
 		defaultProv = provider.NewMockProvider()
 	}
-	_ = defaultProvider
 
 	providerManager := provider.NewManager(tenantManager, defaultProv, logger)
 
 	verifyHandler := handler.NewVerifyHandler(providerManager, defaultProv, debugEnabled)
 	verifyTokenHandler := handler.NewVerifyTokenHandler(providerManager, defaultProv)
+	tokenHandler := handler.NewTokenHandler(providerManager, defaultProv)
+	refreshHandler := handler.NewRefreshHandler(providerManager, defaultProv)
 
 	r := chi.NewRouter()
 
@@ -71,6 +68,8 @@ func main() {
 	r.Get("/directory", verifyHandler.ServeHTTP)
 
 	r.Post("/auth/verify-token", verifyTokenHandler.ServeHTTP)
+	r.Post("/auth/token", tokenHandler.ServeHTTP)
+	r.Post("/auth/refresh", refreshHandler.ServeHTTP)
 
 	addr := fmt.Sprintf(":%d", cfg.Server.Port)
 	slog.Info("Starting Auth Service", "port", cfg.Server.Port, "debug", debugEnabled)
