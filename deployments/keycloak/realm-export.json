@@ -1,0 +1,99 @@
+{
+  "realm": "auth-service",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "clients": [
+    {
+      "clientId": "auth-service-client",
+      "name": "Auth Service Client",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "auth-service-secret",
+      "redirectUris": ["*"],
+      "webOrigins": ["*"],
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": true,
+      "fullScopeAllowed": true,
+      "defaultClientScopes": ["openid", "profile", "email"],
+      "attributes": {
+        "access.token.lifespan": "300"
+      },
+      "protocolMappers": [
+        {
+          "name": "extension-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "extension",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "extension",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "user1001",
+      "email": "user1001@test.local",
+      "enabled": true,
+      "firstName": "User",
+      "lastName": "1001",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password1001",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "extension": ["1001"]
+      }
+    },
+    {
+      "username": "user1002",
+      "email": "user1002@test.local",
+      "enabled": true,
+      "firstName": "User",
+      "lastName": "1002",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password1002",
+          "temporary": false
+        }
+      ],
+      "attributes": {
+        "extension": ["1002"]
+      }
+    },
+    {
+      "username": "user-no-ext",
+      "email": "noext@test.local",
+      "enabled": true,
+      "firstName": "No",
+      "lastName": "Extension",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password-noext",
+          "temporary": false
+        }
+      ],
+      "attributes": {}
+    }
+  ]
+}
