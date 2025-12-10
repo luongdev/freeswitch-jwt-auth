@@ -5,10 +5,19 @@ import (
 	"os"
 )
 
-func SetupLogger() {
+func SetupLogger(debugEnabled bool) {
+	level := slog.LevelInfo
+	if debugEnabled {
+		level = slog.LevelDebug
+	}
+
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
-		Level: slog.LevelInfo,
+		Level: level,
 	}))
 
 	slog.SetDefault(logger)
+}
+
+func IsDebugEnabled() bool {
+	return os.Getenv("DEBUG") == "true"
 }
