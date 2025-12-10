@@ -131,6 +131,10 @@ func (p *OIDCProvider) VerifyToken(ctx context.Context, token string) (*types.Us
 }
 
 func (p *OIDCProvider) verifyJWT(ctx context.Context, token string) (map[string]any, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
 	parts := strings.Split(token, ".")
 	if len(parts) != 3 {
 		return nil, fmt.Errorf("invalid JWT format")

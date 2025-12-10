@@ -45,6 +45,10 @@ func NewMockProvider() *MockProvider {
 }
 
 func (m *MockProvider) VerifyToken(ctx context.Context, token string) (*types.UserInfo, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
 	if token == "" {
 		return nil, errors.New("empty token")
 	}
@@ -67,10 +71,16 @@ func (m *MockProvider) VerifyToken(ctx context.Context, token string) (*types.Us
 }
 
 func (m *MockProvider) CreateToken(ctx context.Context, credentials map[string]any) (*types.TokenResponse, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	return nil, errors.New("not implemented")
 }
 
 func (m *MockProvider) RefreshToken(ctx context.Context, refreshToken string) (*types.TokenResponse, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	return nil, errors.New("not implemented")
 }
 

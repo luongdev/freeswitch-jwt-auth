@@ -89,6 +89,10 @@ func (p *OAuth2Provider) isJWT(token string) bool {
 }
 
 func (p *OAuth2Provider) verifyJWT(ctx context.Context, token string) (*types.UserInfo, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
 	parts := strings.Split(token, ".")
 	if len(parts) != 3 {
 		return nil, fmt.Errorf("invalid JWT format")
