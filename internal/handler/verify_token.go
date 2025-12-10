@@ -11,12 +11,14 @@ import (
 )
 
 type VerifyTokenHandler struct {
-	provider types.Provider
+	resolver        ProviderResolver
+	defaultProvider types.Provider
 }
 
-func NewVerifyTokenHandler(provider types.Provider) *VerifyTokenHandler {
+func NewVerifyTokenHandler(resolver ProviderResolver, defaultProvider types.Provider) *VerifyTokenHandler {
 	return &VerifyTokenHandler{
-		provider: provider,
+		resolver:        resolver,
+		defaultProvider: defaultProvider,
 	}
 }
 
@@ -66,12 +68,25 @@ func (h *VerifyTokenHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ctx := context.Background()
-	userInfo, err := h.provider.VerifyToken(ctx, token)
+	tenantID := extractTenantID(r, "")
+	provider := h.defaultProvider
+	if h.resolver != nil && tenantID != "" {
+		p, err := h.resolver.GetProvider(tenantID)
+		if err != nil {
+			slog.Warn("Failed to get provider for tenant, using default", "tenant", tenantID, "error", err)
+		} else {
+			provider = p
+		}
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), defaultTimeout)
+	defer cancel()
+
+	userInfo, err := provider.VerifyToken(ctx, token)
 	if err != nil {
 		slog.Error("Token verification failed", "error", err)
 
-		if strings.Contains(err.Error(), "timeout") || strings.Contains(err.Error(), "unavailable") {
+		if ctx.Err() == context.DeadlineExceeded || strings.Contains(err.Error(), "timeout") || strings.Contains(err.Error(), "unavailable") {
 			resp := VerifyTokenResponse{
 				Success: false,
 				Error: &ErrorResponse{
