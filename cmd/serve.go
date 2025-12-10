@@ -9,6 +9,7 @@ import (
 
 	"fsauth/internal/config"
 	"fsauth/internal/handler"
+	"fsauth/internal/metrics"
 	"fsauth/internal/middleware"
 	"fsauth/internal/provider"
 	"fsauth/internal/tenant"
@@ -95,14 +96,15 @@ func runServe(cmd *cobra.Command, args []string) {
 	debugLogger := middleware.NewDebugLogger(debugEnabled)
 	r.Use(debugLogger.Middleware)
 
+	r.Use(middleware.RequestIDMiddleware)
 	r.Use(chimiddleware.Logger)
 	r.Use(chimiddleware.Recoverer)
+	r.Use(middleware.MetricsMiddleware)
 
-	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(`{"status":"ok"}`))
-	})
+	r.Get("/metrics", metrics.Handler().ServeHTTP)
+
+	healthHandler := handler.NewHealthHandler()
+	r.Get("/health", healthHandler.ServeHTTP)
 
 	r.Post("/directory", verifyHandler.ServeHTTP)
 	r.Get("/directory", verifyHandler.ServeHTTP)
