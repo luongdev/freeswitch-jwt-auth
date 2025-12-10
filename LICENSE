@@ -1,0 +1,95 @@
+FreeSWITCH JWT Auth Service (fsauth) - Custom License
+
+Copyright (c) 2024 Luong LD
+Email: luongld.it@gmail.com
+
+TERMS AND CONDITIONS
+
+1. DEFINITIONS
+
+"Software" refers to the FreeSWITCH JWT Auth Service (fsauth) and all associated 
+source code, documentation, and related materials.
+
+"Commercial Use" means any use of the Software that is primarily intended for or 
+directed toward commercial advantage or monetary compensation, including but not 
+limited to:
+  - Using the Software in a production environment for business operations
+  - Selling, licensing, or distributing the Software or derivative works
+  - Providing services to third parties using the Software
+  - Incorporating the Software into commercial products or services
+
+"Non-Commercial Use" means personal, educational, research, or evaluation use 
+that is not primarily intended for commercial advantage or monetary compensation.
+
+2. GRANT OF LICENSE
+
+Subject to the terms of this License:
+
+a) Non-Commercial Use: You are granted a free, non-exclusive, non-transferable 
+   license to use, copy, modify, and distribute the Software for Non-Commercial 
+   Use only.
+
+b) Commercial Use: Commercial Use of this Software requires prior written 
+   permission from the copyright holder. To obtain a commercial license, 
+   contact: luongld.it@gmail.com
+
+3. CONDITIONS
+
+a) You must retain all copyright notices and this license in all copies or 
+   substantial portions of the Software.
+
+b) You must not remove or alter any proprietary notices, labels, or marks on 
+   the Software.
+
+c) Any modifications or derivative works must be clearly marked as such and 
+   must not be misrepresented as the original Software.
+
+d) You must not use the name of the copyright holder to endorse or promote 
+   products derived from this Software without prior written permission.
+
+4. RESTRICTIONS
+
+a) You may NOT use this Software for Commercial Use without obtaining a 
+   commercial license.
+
+b) You may NOT sublicense, sell, resell, or transfer the Software or any 
+   rights granted under this License without prior written permission.
+
+c) You may NOT use the Software in any way that violates applicable laws 
+   or regulations.
+
+5. DISCLAIMER OF WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER 
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN 
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+6. LIMITATION OF LIABILITY
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY DIRECT, INDIRECT, 
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT 
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, 
+OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF 
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE 
+OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF 
+ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+7. TERMINATION
+
+This License is effective until terminated. Your rights under this License will 
+terminate automatically without notice if you fail to comply with any of its 
+terms. Upon termination, you must destroy all copies of the Software in your 
+possession.
+
+8. CONTACT
+
+For commercial licensing inquiries or permissions, please contact:
+Email: luongld.it@gmail.com
+
+---
+
+By using this Software, you acknowledge that you have read, understood, and 
+agree to be bound by the terms and conditions of this License.
