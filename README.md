@@ -1,135 +1,245 @@
-# FreeSWITCH JWT Auth Service
+# FreeSWITCH JWT Auth Service (fsauth)
 
 A lightweight middleware/adapter service built with Go and Chi router that bridges FreeSWITCH and authentication providers (OIDC, OAuth2, Custom API).
 
 ## Features
 
 - **FreeSWITCH Integration**: XML directory responses for mod_xml_curl
-- **Generic Token Verification**: JSON API endpoint for other systems
-- **Debug Logging**: Detailed request logging when enabled
+- **Multi-Provider Support**: OIDC, OAuth2, Custom API, Mock
 - **Multi-tenant Support**: Default provider with tenant overrides
-- **Provider-agnostic**: OIDC, OAuth2, Custom API (coming soon)
-- **High Performance**: JWKS caching, connection pooling
-- **Fail-safe**: Graceful degradation
+- **Token Operations**: Verify, Create, Refresh tokens
+- **JWKS Caching**: Background refresh with retry logic
+- **Prometheus Metrics**: Request counts, latency, errors
+- **Runtime Configuration**: Hot reload via API or SIGHUP
+- **Debug Logging**: Detailed request logging when enabled
 
-## Endpoints
+## Quick Start
 
-### 1. `/directory` (FreeSWITCH)
-- **Method**: GET/POST
-- **Response**: XML format for mod_xml_curl
-- **Headers**: `X-Token` for authentication
-- **Behavior**: Returns 403 if user has no extension
+```bash
+# Build
+go build -o bin/fsauth ./cmd
 
-### 2. `/auth/verify-token` (Generic API)
-- **Method**: POST
-- **Response**: JSON format
-- **Authentication**: 
-  - Bearer token in `Authorization` header, OR
-  - Token in request body: `{"token": "..."}`
-- **Behavior**: Returns 200 even if user has no extension (unlike FreeSWITCH endpoint)
+# Run with default config
+./bin/fsauth serve
 
-**Example requests:**
+# Run with custom config
+./bin/fsauth serve -c /path/to/config.yaml
+
+# Validate config
+./bin/fsauth config check -c config.yaml
+
+# Health check
+curl http://localhost:8081/health
+```
+
+## CLI Commands
+
+```bash
+fsauth serve              # Start the HTTP server
+  -c, --config string     # Path to config file
+
+fsauth config check       # Validate config file
+  -c, --config string     # Path to config file (required)
+
+fsauth config reload      # Reload config on running service
+  -e, --endpoint string   # Service endpoint (default: http://localhost:8080)
+
+fsauth config set         # Set runtime config value
+  -e, --endpoint string   # Service endpoint
+  -k, --key string        # Config key (e.g., debug.enabled, log.level)
+  -v, --value string      # Config value
+```
+
+## API Endpoints
+
+### FreeSWITCH Directory
+
+**`GET/POST /directory`** - XML response for mod_xml_curl
+
+| Parameter | Source | Description |
+|-----------|--------|-------------|
+| sip_auth_username | Form | SIP username |
+| sip_auth_realm | Form | SIP domain (used as tenant ID) |
+| X-Token | Form | JWT token for authentication |
+| X-Tenant | Header | Optional tenant override |
+
+### Token Verification
+
+**`POST /auth/verify-token`** - JSON API for token verification
 
 ```bash
 # Using Authorization header
 curl -X POST http://localhost:8081/auth/verify-token \
-  -H "Authorization: Bearer your-token-here"
+  -H "Authorization: Bearer <token>"
 
 # Using request body
 curl -X POST http://localhost:8081/auth/verify-token \
   -H "Content-Type: application/json" \
-  -d '{"token": "your-token-here"}'
+  -d '{"token": "<token>"}'
 ```
 
-**Success response:**
+**Response:**
 ```json
 {
   "success": true,
   "data": {
     "user_id": "user123",
     "extension": "1001",
-    "email": "user@example.com",
-    "name": "John Doe"
+    "name": "John Doe",
+    "claims": {}
   }
 }
 ```
 
-**Error response:**
-```json
-{
-  "success": false,
-  "error": {
-    "code": "INVALID_TOKEN",
-    "message": "Token is invalid or expired"
-  }
-}
-```
+### Token Creation
 
-## Debug Mode
-
-Enable debug mode to log all incoming request details (headers, query params, body):
+**`POST /auth/token`** - Create new token (password grant)
 
 ```bash
-DEBUG=true go run ./cmd/main.go
+curl -X POST http://localhost:8081/auth/token \
+  -H "Content-Type: application/json" \
+  -d '{"username": "user", "password": "pass"}'
 ```
 
-Or use the test script:
-```bash
-../test_debug_mode.sh
-```
+### Token Refresh
 
-When debug mode is enabled, you'll see detailed logs like:
-```json
-{"level":"DEBUG","msg":"Request headers","headers":{"Authorization":["Bearer xxx"],"Content-Type":["application/json"]},"method":"POST","path":"/auth/verify-token"}
-{"level":"DEBUG","msg":"Request body","body":"{\"token\":\"test\"}","path":"/auth/verify-token"}
-```
-
-## Quick Start
+**`POST /auth/refresh`** - Refresh access token
 
 ```bash
-# Build
-go build -o bin/fsauth cmd/main.go
-
-# Run normally
-./bin/fsauth
-
-# Run with debug logging
-DEBUG=true ./bin/fsauth
-
-# Health check
-curl http://localhost:8081/health
+curl -X POST http://localhost:8081/auth/refresh \
+  -H "Content-Type: application/json" \
+  -d '{"refresh_token": "<refresh_token>"}'
 ```
 
-## Testing
+### Admin Endpoints
 
-Run the test scripts:
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/admin/config` | GET | Get current runtime config |
+| `/admin/config/reload` | POST | Reload config from file |
+| `/admin/config/{key}` | PUT | Set runtime config value |
 
-```bash
-# Test FreeSWITCH directory endpoint
-../test_directory.sh
+### Health & Metrics
 
-# Test generic verify-token endpoint
-../test_verify_token.sh
+| Endpoint | Description |
+|----------|-------------|
+| `/health` | Health check with component status |
+| `/metrics` | Prometheus metrics |
+
+## Configuration
+
+```yaml
+server:
+  port: 8081
+  read_timeout: 10s
+  write_timeout: 10s
+
+debug:
+  enabled: false
+
+default_provider:
+  type: "oidc"                    # oidc, oauth2, custom, mock
+  issuer_url: "https://..."       # OIDC issuer URL
+  client_id: "client-id"
+  client_secret: "secret"
+  jwks_cache_ttl: 3600            # seconds
+
+tenant_overrides:
+  - id: "tenant1"
+    name: "Tenant One"
+    provider:
+      type: "custom"
+      verify_token_url: "https://..."
+
+rate_limiting:
+  enabled: true
+  requests_per_minute: 60
+
+logging:
+  level: "info"                   # debug, info, warn, error
+  format: "json"
+
+metrics:
+  enabled: true
+  path: "/metrics"
 ```
+
+Environment variable substitution supported: `${VAR:-default}`
+
+## Provider Types
+
+| Type | Required Config | Description |
+|------|-----------------|-------------|
+| `oidc` | issuer_url, client_id | Full OIDC with discovery |
+| `oauth2` | jwks_url or introspection_url | OAuth2 with JWKS/introspection |
+| `custom` | verify_token_url | Custom API backend |
+| `mock` | - | Testing with predefined tokens |
 
 ## Project Structure
 
 ```
 ├── cmd/
-│   └── main.go
+│   ├── main.go                 # Entry point
+│   ├── root.go                 # Root command & version
+│   ├── serve.go                # HTTP server command
+│   └── config.go               # Config management commands
 ├── internal/
 │   ├── config/
-│   │   └── logger.go
+│   │   ├── config.go           # Config loading & validation
+│   │   ├── logger.go           # Logger setup
+│   │   └── runtime.go          # Runtime config management
 │   ├── handler/
-│   │   ├── verify.go          # FreeSWITCH XML endpoint
-│   │   └── verify_token.go    # Generic JSON endpoint
+│   │   ├── verify.go           # FreeSWITCH XML endpoint
+│   │   ├── verify_token.go     # JSON token verification
+│   │   ├── token.go            # Token creation
+│   │   ├── refresh.go          # Token refresh
+│   │   ├── health.go           # Health check
+│   │   └── admin.go            # Admin API
+│   ├── jwks/
+│   │   └── cache.go            # JWKS caching with background refresh
+│   ├── metrics/
+│   │   └── metrics.go          # Prometheus metrics
 │   ├── middleware/
-│   │   └── debug.go            # Debug logging middleware
+│   │   ├── debug.go            # Debug request logging
+│   │   ├── logging.go          # Structured logging
+│   │   ├── metrics.go          # Metrics collection
+│   │   └── requestid.go        # Request ID tracking
 │   ├── provider/
-│   │   └── mock.go
+│   │   ├── factory.go          # Provider factory
+│   │   ├── manager.go          # Provider management
+│   │   ├── oidc.go             # OIDC provider
+│   │   ├── oauth2.go           # OAuth2 provider
+│   │   ├── custom.go           # Custom API provider
+│   │   ├── mock.go             # Mock provider for testing
+│   │   └── retry.go            # Retry wrapper
+│   ├── tenant/
+│   │   └── manager.go          # Multi-tenant management
 │   └── xml/
-│       └── generator.go
+│       └── generator.go        # FreeSWITCH XML generation
 └── pkg/
     └── types/
-        └── types.go
+        └── types.go            # Shared types & interfaces
 ```
+
+## Error Codes
+
+| Code | HTTP Status | Description |
+|------|-------------|-------------|
+| MISSING_TOKEN | 400 | No token provided |
+| INVALID_TOKEN | 401 | Token invalid or expired |
+| INVALID_REFRESH_TOKEN | 401 | Refresh token invalid |
+| AUTHENTICATION_FAILED | 401 | Invalid credentials |
+| NO_EXTENSION | 403 | User has no SIP extension |
+| PROVIDER_UNAVAILABLE | 503 | Auth provider timeout/error |
+
+## Prometheus Metrics
+
+| Metric | Type | Labels |
+|--------|------|--------|
+| fsauth_requests_total | Counter | endpoint, method, status, tenant |
+| fsauth_request_duration_seconds | Histogram | endpoint, method, tenant |
+| fsauth_provider_latency_seconds | Histogram | provider_type, operation, tenant |
+| fsauth_errors_total | Counter | endpoint, error_type, tenant |
+| fsauth_active_requests | Gauge | - |
+| fsauth_jwks_cache_hits_total | Counter | - |
+| fsauth_jwks_cache_misses_total | Counter | - |
